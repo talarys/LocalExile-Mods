@@ -62,7 +62,7 @@ public sealed class ParityProbeMod : IMod
             var stats = snapshot.Stats.OrderBy(s => s.Key)
                 .Select(s => new StatLine(s.Key, Program.Stats.Name(s.Key), s.Value))
                 .ToList();
-            var document = new Dump(snapshot.Character, snapshot.Level, snapshot.Class, stats);
+            var document = new Dump(snapshot.Character, snapshot.Level, snapshot.Class, stats, Derived(snapshot.Stats));
             string json = JsonSerializer.Serialize(document, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             await File.WriteAllTextAsync(full, json);
@@ -97,5 +97,16 @@ public sealed class ParityProbeMod : IMod
 
     sealed record StatLine(uint Id, string Name, int Value);
 
-    sealed record Dump(string Character, int Level, string Class, List<StatLine> Stats);
+    sealed record Dump(string Character, int Level, string Class, List<StatLine> Stats, Dictionary<string, double> Derived);
+
+    /// <summary>Numbers the server works out from the stats rather than sending as one (named after Path of Building's).</summary>
+    static Dictionary<string, double> Derived(Dictionary<uint, int> stats)
+    {
+        int Get(uint id) => stats.GetValueOrDefault(id);
+        uint maxMana = (uint)Math.Max(0, Get(Stat.MaximumMana));
+        return new Dictionary<string, double>
+        {
+            ["ManaRegenRecovery"] = Math.Round(PanelStats.ManaPerMinute(Get, maxMana) / 60.0, 3),
+        };
+    }
 }
