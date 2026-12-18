@@ -72,14 +72,14 @@ public sealed class ParityProbeMod : IMod
         await player.Commands!.Reply("/parity dump <path> | /parity status");
     }
 
-    /// <summary>A relative path goes under the mod's folder and may not leave it; an absolute path is the operator's own.</summary>
+    /// <summary>Any player can type the command, so the file always goes under the mod's folder.</summary>
     string ResolvePath(string path)
     {
-        if (Path.IsPathRooted(path)) return Path.GetFullPath(path);
+        if (Path.IsPathRooted(path)) throw new InvalidOperationException("the path must be relative to the mod's folder");
         string root = Path.GetFullPath(_folder);
         string full = Path.GetFullPath(Path.Combine(root, path));
         if (!full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("a relative path must stay under the mod's folder");
+            throw new InvalidOperationException("the path must stay under the mod's folder");
         return full;
     }
 
