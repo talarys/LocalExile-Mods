@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Parity probe: dumps a character's final stats for the LocalExile parity tests (README.md). Everything else is in Directory.Build.props. -->
+
+</Project>
